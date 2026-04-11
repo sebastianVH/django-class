@@ -26,6 +26,16 @@
                     <i class="bi bi-plus-circle"></i> Crear Producto
                 </button>
             </div>
+            <div class="col">
+                <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#modalCrearCategoria">
+                    <i class="bi bi-plus-circle"></i> Crear Categoría
+                </button>
+            </div>
+            <div class="col">
+                <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#modalCrearEtiqueta">
+                    <i class="bi bi-plus-circle"></i> Crear Etiqueta
+                </button>
+            </div>
         </div>
 
         <!-- Tabla de Productos -->
@@ -40,6 +50,8 @@
                                     <th scope="col">Nombre</th>
                                     <th scope="col">Precio</th>
                                     <th scope="col">Stock</th>
+                                    <th scope="col">Categoria</th>
+                                    <th scope="col"> Etiquetas</th>
                                     <th scope="col" class="text-center">Acciones</th>
                                 </tr>
                             </thead>
@@ -50,6 +62,14 @@
                                     <td>{{ producto.name }}</td>
                                     <td>${{ producto.price }}</td>
                                     <td>{{ producto.stock }}</td>
+                                    <td>{{ producto.category.name }}</td>
+                                    <td>
+                                        {% for etiqueta in producto.tags.all %}
+                                            <span class="badge bg-info text-dark">{{ etiqueta.name }}</span>
+                                        {% empty %}
+                                            <span class="text-muted">Sin etiquetas</span>
+                                        {% endfor %}
+                                    </td>
                                     <td class="text-center">
                                         <button type="button" class="btn btn-sm btn-primary" 
                                                 data-bs-toggle="modal" 
@@ -57,7 +77,9 @@
                                                 data-id="{{ producto.id }}"
                                                 data-name="{{ producto.name }}"
                                                 data-price="{{ producto.price }}"
-                                                data-stock="{{ producto.stock }}">
+                                                data-stock="{{ producto.stock }}"
+                                                data-category="{{ producto.category.id }}"
+                                                data-tags="{% for tag in producto.tags.all %}{{ tag.id }}{% if not forloop.last %},{% endif %}{% endfor %}">
                                             <i class="bi bi-pencil"></i> Editar
                                         </button>
                                         <!-- <a href="{% url 'editar_template' producto.id %}">Editar</a> -->
@@ -111,13 +133,104 @@
                             <label for="createStock" class="form-label">Stock</label>
                             <input type="number" class="form-control" id="createStock" name="stock" required>
                         </div>
+                        <div class="mb-3">
+                            <label for="createCategory" class="form-label">Categoría</label>
+                            <select class="form-select" id="createCategory" name="category_id" required>
+                                <option value="" disabled selected>Seleccione una categoría</option>
+                                {% for categoria in categorias %}
+                                <option value="{{ categoria.id }}">{{ categoria.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Etiquetas</label>
+                            <div class="border rounded p-3">
+                                {% for etiqueta in etiquetas %}
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="tag{{ etiqueta.id }}" name="tags" value="{{ etiqueta.id }}">
+                                    <label class="form-check-label" for="tag{{ etiqueta.id }}">
+                                        {{ etiqueta.name }}
+                                    </label>
+                                </div>
+                                {% empty %}
+                                <span class="text-muted">No hay etiquetas disponibles</span>
+                                {% endfor %}
+                            </div>
+                        </div>
                     </div>
+                        
+            
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                             <i class="bi bi-x-circle"></i> Cancelar
                         </button>
                         <button type="submit" class="btn btn-success">
                             <i class="bi bi-check-circle"></i> Crear Producto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+
+    <!-- Modal Crear Categoria-->
+
+    <div class="modal fade" id="modalCrearCategoria" tabindex="-1" aria-labelledby="modalCrearLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="modalCrearLabel">
+                        <i class="bi bi-plus-circle"></i> Crear Nueva Categoría
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST" 
+                    action="{% url 'crear_categoria' %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="createName" class="form-label">Nombre de la categoría</label>
+                            <input type="text" class="form-control" id="createName" name="name" required>
+                        </div>                      
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Crear Categoría
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalCrearEtiqueta" tabindex="-1" aria-labelledby="modalCrearLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="modalCrearLabel">
+                        <i class="bi bi-plus-circle"></i> Crear Nueva Etiqueta
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST" 
+                    action="{% url 'crear_etiqueta' %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="createName" class="form-label">Nombre de la etiqueta</label>
+                            <input type="text" class="form-control" id="createName" name="name" required>
+                        </div>                      
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Crear Etiqueta
                         </button>
                     </div>
                 </form>
@@ -152,6 +265,33 @@
                         <div class="mb-3">
                             <label for="editStock" class="form-label">Stock</label>
                             <input type="number" class="form-control" id="editStock" name="stock" required>
+                        </div>
+                    <div>
+                        <label for="editCategory" class="form-label">Categoría</label>
+                        <select class="form-select" id="editCategory" name="category_id">
+                            <option value="" disabled>Seleccione una categoría</option>
+                            {% for categoria in categorias %}
+                            {% if producto.category.id == categoria.id %}
+                            <option value="{{ categoria.id }}" selected>{{ categoria.name }}</option>
+                            {% else %}
+                            <option value="{{ categoria.id }}">{{ categoria.name }}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Etiquetas</label>
+                        <div class="border rounded p-3" id="editTags">
+                            {% for etiqueta in etiquetas %}
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="editTag{{ etiqueta.id }}" name="tags" value="{{ etiqueta.id }}">
+                                <label class="form-check-label" for="editTag{{ etiqueta.id }}">
+                                    {{ etiqueta.name }}
+                                </label>
+                            </div>
+                            {% empty %}
+                            <span class="text-muted">No hay etiquetas disponibles</span>
+                            {% endfor %}
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -212,11 +352,17 @@
             const name = button.getAttribute('data-name');
             const price = button.getAttribute('data-price');
             const stock = button.getAttribute('data-stock');
+            const categoryId = button.getAttribute('data-category');
+            const tags = button.getAttribute('data-tags').split(',').map(tag => tag.trim());
             
             document.getElementById('editId').value = id;
             document.getElementById('editName').value = name;
             document.getElementById('editPrice').value = price;
             document.getElementById('editStock').value = stock;
+            document.getElementById('editCategory').value = categoryId;
+            document.querySelectorAll('#editTags input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = tags.includes(checkbox.value);
+            });
             
             // Actualizar la URL del formulario con el ID correcto
             const form = document.getElementById('formEditar');
